@@ -24,8 +24,10 @@ object CaptureCheckingExamples:
   trait Logger extends Capability:
     def log(msg: String): Unit
 
-  // S3FileService represents the ability to read and write files — it is a tracked capability.
-  trait S3FileService extends Capability:
+  // S3FileService represents the ability to read and write files.
+  // It does not extend Capability itself — instead the ^ on the constructor
+  // parameter tells the capture checker to treat that specific instance as a capability.
+  trait S3FileService:
     def read(path: String): String
     def write(path: String, data: String): Unit
 
@@ -41,7 +43,7 @@ object CaptureCheckingExamples:
   // a logger or write it to S3 without explicit authorisation.
   case class Classified[+T](value: T) extends ArchiveData[T]
 
-  class UserService(logger: Logger, s3: S3FileService):
+  class UserService(logger: Logger, s3: S3FileService^):
 
     // ---------------------------------------------------------------------------
     // Pair 1 — redactSensitiveData
